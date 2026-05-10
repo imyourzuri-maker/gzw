@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>郭泽文 | 个人简历网站</title>
+    <style>
+        /* ========== 1. 全局样式与变量 ========== */
+        :root {
+            --primary-color: #f97316;
+            --primary-light: #fff7ed;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --bg-body: #f8fafc;
+            --card-bg: #ffffff;
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* ========== 2. 导航栏 ========== */
+        nav {
+            position: fixed; top: 0; width: 100%; height: 70px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; box-shadow: 0 1px 10px rgba(0,0,0,0.05);
+        }
+        .nav-container { width: 90%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.4rem; font-weight: 800; color: var(--primary-color); }
+        .nav-links { display: flex; gap: 10px; }
+        .nav-item {
+            padding: 8px 16px; text-decoration: none; color: var(--text-sub);
+            font-size: 0.95rem; font-weight: 500; border-radius: 8px; cursor: pointer; transition: var(--transition);
+        }
+        .nav-item:hover, .nav-item.active { color: var(--primary-color); background: var(--primary-light); }
+        .mobile-toggle { display: none; font-size: 1.5rem; cursor: pointer; }
+
+        /* ========== 3. 布局 ========== */
+        main { margin-top: 70px; min-height: calc(100vh - 70px); display: flex; justify-content: center; padding: 40px 20px; }
+        .content-wrapper { width: 100%; max-width: 1000px; }
+        .section-panel { display: none; width: 100%; animation: slideIn 0.5s ease forwards; }
+        .section-panel.active { display: block; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ========== 4. 头像与上传功能 ========== */
+        .home-grid { display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: center; padding: 40px 0; }
+        
+        .avatar-container {
+            position: relative;
+            width: 240px; /* 标准3寸比例约为 3:4 */
+            height: 320px;
+            margin: 0 auto;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            background: linear-gradient(135deg, #fb923c, #f97316);
+            cursor: pointer;
+        }
+
+        #avatar-img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        
+        .avatar-placeholder {
+            width: 100%; height: 100%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; color: white;
+        }
+        .placeholder-text { font-size: 60px; font-weight: 800; }
+
+        /* 上传蒙层 */
+        .upload-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; transition: 0.3s; color: white; font-size: 0.9rem;
+        }
+        .avatar-container:hover .upload-overlay { opacity: 1; }
+        #file-input { display: none; }
+
+        /* ========== 5. 经历与卡片 ========== */
+        .home-info h1 { font-size: 3rem; margin-bottom: 10px; }
+        .tagline { display: inline-block; background: var(--primary-light); color: var(--primary-color); padding: 5px 15px; border-radius: 20px; font-weight: 600; margin-bottom: 20px; }
+        .contact-list { display: flex; flex-wrap: wrap; gap: 15px; }
+        .contact-tag { padding: 8px 16px; background: white; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 0.9rem; }
+
+        .card { background: var(--card-bg); padding: 30px; border-radius: 20px; margin-bottom: 24px; border: 1px solid #f1f5f9; transition: var(--transition); }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.05); }
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
+        .card-title { font-size: 1.25rem; font-weight: 700; }
+        .card-subtitle { color: var(--primary-color); font-weight: 600; margin-bottom: 10px; }
+        .card-date { font-size: 0.9rem; color: var(--text-sub); background: #f1f5f9; padding: 4px 12px; border-radius: 20px; }
+        .card-content li { position: relative; padding-left: 20px; margin-bottom: 8px; font-size: 0.95rem; color: var(--text-sub); list-style: none; }
+        .card-content li::before { content: "•"; position: absolute; left: 0; color: var(--primary-color); font-weight: bold; }
+        .highlight-num { color: var(--primary-color); font-weight: 700; }
+
+        /* 荣誉网格 */
+        .award-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .award-item { background: white; padding: 25px; border-radius: 20px; border: 1px solid #f1f5f9; display: flex; align-items: center; gap: 15px; }
+        .award-icon { font-size: 2rem; }
+
+        .portfolio-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 15px; }
+        .link-btn { padding: 10px 20px; border: 1px solid var(--primary-color); color: var(--primary-color); text-decoration: none; border-radius: 12px; font-weight: 500; transition: var(--transition); }
+        .link-btn:hover { background: var(--primary-color); color: white; }
+
+        @media (max-width: 768px) {
+            .home-grid { grid-template-columns: 1fr; text-align: center; }
+            .nav-links { display: none; }
+            .mobile-toggle { display: block; }
+            .nav-links.mobile-active { display: flex; position: absolute; top: 70px; width: 100%; background: white; flex-direction: column; padding: 20px; }
+        }
+
+        h2.section-title { font-size: 2rem; margin-bottom: 30px; padding-left: 15px; border-left: 5px solid var(--primary-color); }
+        footer { text-align: center; padding: 40px; color: var(--text-sub); }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-container">
+            <div class="logo">ZEWEN.GUO</div>
+            <div class="mobile-toggle" onclick="toggleMenu()">☰</div>
+            <div class="nav-links" id="navLinks">
+                <a class="nav-item active" onclick="switchSection('home')">首页</a>
+                <a class="nav-item" onclick="switchSection('experience')">经历</a>
+                <a class="nav-item" onclick="switchSection('education')">教育</a>
+                <a class="nav-item" onclick="switchSection('awards')">荣誉</a>
+                <a class="nav-item" onclick="switchSection('portfolio')">作品</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="content-wrapper">
+            
+            <section id="home" class="section-panel active">
+                <div class="home-grid">
+                    <div class="avatar-container" onclick="document.getElementById('file-input').click()">
+                        <img id="avatar-img" alt="郭泽文">
+                        <div id="avatar-placeholder" class="avatar-placeholder">
+                            <span class="placeholder-text">郭</span>
+                            <span>点击上传照片</span>
+                        </div>
+                        <div class="upload-overlay">
+                            <span>📷 更换照片</span>
+                        </div>
+                        <input type="file" id="file-input" accept="image/*" onchange="handleImageUpload(event)">
+                    </div>
+                    <div class="home-info">
+                        <span class="tagline">新媒体内容策划 · 全渠道运营</span>
+                        <h1>郭泽文</h1>
+                        <p class="home-desc">
+                            暨南大学政治学硕士。擅长从0到1账号孵化，具备敏锐网感与内容产出能力。
+                            拥有头部大厂实习经验，深谙小红书、抖音、微博平台生态。
+                        </p>
+                        <div class="contact-list">
+                            <div class="contact-tag">📞 153-4700-8631</div>
+                            <div class="contact-tag">✉️ 15926103522@163.com</div>
+                            <div class="contact-tag">📍 广州/深圳</div>
+                            <div class="contact-tag">🛡️ 中共党员</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="experience" class="section-panel">
+                <h2 class="section-title">项目与工作经历</h2>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">腾讯 (Tencent)</div>
+                            <div class="card-subtitle">内容运营实习生</div>
+                        </div>
+                        <span class="card-date">2020.07 - 2021.07</span>
+                    </div>
+                    <div class="card-content">
+                        <ul>
+                            <li>独立运营微博官号 <span class="highlight-num">@鹅厂专用小马甲</span> 及 <span class="highlight-num">@腾讯客服</span>。</li>
+                            <li>负责选题、文案、海报全流程工作，单话题互动量 1500+，超同期均值 <span class="highlight-num">20%</span>。</li>
+                            <li>通过精细化数据分析优化内容形式，实现官号涨粉 <span class="highlight-num">1000+</span>。</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">自媒体账号运营 (二次元垂类)</div>
+                            <div class="card-subtitle">项目负责人 · 全平台起号</div>
+                        </div>
+                        <span class="card-date">2024.05 - 至今</span>
+                    </div>
+                    <div class="card-content">
+                        <ul>
+                            <li>0-1搭建小红书、微博双平台，2个月内实现全平台涨粉 <span class="highlight-num">4,500+</span>。</li>
+                            <li>独立完成选题、图文制作，单篇笔记最高浏览量达 <span class="highlight-num">4.5w+</span>。</li>
+                            <li>成功对接品牌PR，达成 <span class="highlight-num">4单</span> 商业合作变现。</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">暨南大学官方微信公众号</div>
+                            <div class="card-subtitle">采编部干事</div>
+                        </div>
+                        <span class="card-date">2019.09 - 2021.09</span>
+                    </div>
+                    <div class="card-content">
+                        <ul>
+                            <li>负责学校公众号日常运营，利用 PS、秀米编辑器等完成宣传海报和图文排版。</li>
+                            <li>累计发布 <span class="highlight-num">12 篇</span> 原创文章，累计浏览量达 <span class="highlight-num">13w+</span>。</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">国家级大学生创新创业训练项目</div>
+                            <div class="card-subtitle">项目负责人</div>
+                        </div>
+                        <span class="card-date">2020.04 - 2022.06</span>
+                    </div>
+                    <div class="card-content">
+                        <ul>
+                            <li>收集复核 1,400+ 条社交媒体数据，建立结构化数据库。</li>
+                            <li>运用 SPSS 进行情感定向分析与可视化呈现。</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="education" class="section-panel">
+                <h2 class="section-title">教育背景</h2>
+                <div class="card">
+                    <div class="card-header">
+                        <div><div class="card-title">暨南大学 | 政治学 (硕士)</div></div>
+                        <span class="card-date">2023.08 - 2026.06</span>
+                    </div>
+                    <div class="card-content"><li>GPA: <span class="highlight-num">4.07/5</span> (前10%)</li></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div><div class="card-title">暨南大学 | 国际事务与国际关系 (本科)</div></div>
+                        <span class="card-date">2019.09 - 2023.06</span>
+                    </div>
+                    <div class="card-content"><li>GPA: <span class="highlight-num">4.09/5</span> (前8%)，综合第一保研</li></div>
+                </div>
+            </section>
+
+            <section id="awards" class="section-panel">
+                <h2 class="section-title">荣誉奖励</h2>
+                <div class="award-grid">
+                    <div class="award-item"><span class="award-icon">🏆</span><div><div class="title">国家励志奖学金</div><div class="desc">连续 3 年获得</div></div></div>
+                    <div class="award-item"><span class="award-icon">🎓</span><div><div class="title">优秀毕业生</div><div class="desc">暨南大学 2023 届</div></div></div>
+                    <div class="award-item"><span class="award-icon">🥇</span><div><div class="title">一等奖学金</div><div class="desc">研究生阶段</div></div></div>
+                    <div class="award-item"><span class="award-icon">🥈</span><div><div class="title">二等奖学金</div><div class="desc">研究生阶段</div></div></div>
+                    <div class="award-item"><span class="award-icon">⭐</span><div><div class="title">校级优秀学生干部</div><div class="desc">多次获得</div></div></div>
+                </div>
+            </section>
+
+            <section id="portfolio" class="section-panel">
+                <h2 class="section-title">作品与账号</h2>
+                <div class="card">
+                    <div class="card-subtitle">校园媒体作品</div>
+                    <div class="portfolio-links">
+                        <a href="https://mp.weixin.qq.com/s/sZF24AF6neGTUR1L3-oDIg" class="link-btn" target="_blank">微信推文 1</a>
+                        <a href="https://mp.weixin.qq.com/s/i9B8kwKApM8__iSfdjGNUg" class="link-btn" target="_blank">微信推文 2</a>
+                        <a href="https://mp.weixin.qq.com/s/vIShLAF-F4JiP0EO5EZzJg" class="link-btn" target="_blank">微信推文 3</a>
+                    </div>
+                    <br>
+                    <div class="card-subtitle">社交媒体账号</div>
+                    <div class="portfolio-links">
+                        <a href="https://www.xiaohongshu.com/user/profile/64b27fe7000000000b0179a2..." class="link-btn" target="_blank">小红书主页</a>
+                        <a href="https://weibo.com/u/7601852129" class="link-btn" target="_blank">微博主页</a>
+                        <a href="https://b23.tv/Ez6INnh" class="link-btn" target="_blank">B站作品集</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer><p>© 2026 郭泽文 | Zewen Guo. All Rights Reserved.</p></footer>
+
+    <script>
+        // 栏目切换
+        function switchSection(id) {
+            document.querySelectorAll('.section-panel').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if(item.getAttribute('onclick').includes(id)) item.classList.add('active');
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 移动端菜单
+        function toggleMenu() { document.getElementById('navLinks').classList.toggle('mobile-active'); }
+
+        // 实时图片上传替换逻辑
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById('avatar-img');
+                    const placeholder = document.getElementById('avatar-placeholder');
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    placeholder.style.display = 'none';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // 初始加载探测
+        window.onload = function() {
+            const img = document.getElementById('avatar-img');
+            const placeholder = document.getElementById('avatar-placeholder');
+            const testFiles = ['证件照_new_new1.jpg', 'avatar.jpg', 'avatar.png'];
+            
+            let found = false;
+            function tryLoad(idx) {
+                if(idx >= testFiles.length || found) return;
+                const temp = new Image();
+                temp.onload = () => {
+                    img.src = testFiles[idx];
+                    img.style.display = 'block';
+                    placeholder.style.display = 'none';
+                    found = true;
+                };
+                temp.onerror = () => tryLoad(idx + 1);
+                temp.src = testFiles[idx];
+            }
+            tryLoad(0);
+        }
+    </script>
+</body>
+</html>
